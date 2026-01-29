@@ -5,12 +5,25 @@ project:
 website:
   title: "Vigía: observatorio de aprendizajes"
   navbar:
-    left:
+    right:
       - href: evaluaciones.qmd
-        text: Evaluaciones y cuestionarios
+        text: Evaluaciones
       - href: resultados.qmd
         text: Resultados nacionales
       - href: resultados_regionales.qmd
         text: Resultados regionales
+    search: false
       
-      
+# format:
+#   html:
+#     theme:
+#       light: default
+#       dark: darkly
+#     css: styles.scss
+#     toggle:
+#       icon: "circle-half"
+#       tooltip: "Cambiar a modo oscuro"
+#     toc: true
+#     toc-location: left
+#     toc-depth: 5
+#     toc-title: "Resultados"

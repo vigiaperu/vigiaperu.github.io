@@ -3,8 +3,13 @@ title: "Vigía"
 subtitle: "Aprendizajes en la mira"
 format:
   html:
-    theme: default
+    theme: 
+      light: default
+      dark: darkly
     css: styles.scss
+    toggle:
+      icon: "circle-half"
+      tooltip: "Cambiar a modo oscuro"
 image: vigia.jpg
 about: # https://quarto.org/docs/websites/website-about.html
   template: jolla
@@ -13,7 +18,7 @@ about: # https://quarto.org/docs/websites/website-about.html
   links: 
     - icon: github
       text: Github
-      href: https://github.com/Manumarc
+      href: https://github.com/vigiaperu
 ---
 
 ## Objetivo

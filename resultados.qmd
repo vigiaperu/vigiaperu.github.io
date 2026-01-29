@@ -1,9 +1,22 @@
 ---
 title: ""
-format: html
+format:
+  html:
+    theme:
+      light: default
+      dark: darkly
+    css: styles.scss
+    toggle:
+      icon: "circle-half"
+      tooltip: "Cambiar a modo oscuro"
+    toc: true
+    toc-location: left
+    toc-depth: 6
+    toc-expand: true
+    toc-title: "Índice de resultados"
 ---
 
-## Resultados nacionales de logros de aprendizaje
+# Resultados de logros de aprendizaje
 
 A continuación se muestran los resultados de logros de aprendizaje a nivel nacional y por estratos y su evolución en el tiempo.
 
@@ -55,19 +68,24 @@ theme_set(
       panel.border = element_rect(color = "#626262",
                                   size = 0.2),
       panel.grid = element_blank(),
+      legend.position = "bottom",
+      legend.title = element_blank(),
+      legend.text = element_text(size = 16,
+                                 color = "#626262"),
       axis.title = element_blank(),
       axis.ticks = element_blank(),
-      axis.text.x = element_text(size = 6,
-                                 color = "#626262"),
-      axis.text.y = element_text(size = 8,
+      axis.text.x = element_text(size = 14,
+                                 color = "#626262",
+                                 margin = margin(t = 10)),
+      axis.text.y = element_text(size = 16,
                                  color = "#626262",
                                  hjust = 0),
       plot.title.position = "plot",
       plot.caption.position = "plot",
-      plot.title = element_text(size = 8,
+      plot.title = element_text(size = 18,
                                 color = "#626262",
                                 face = "bold"),
-      plot.subtitle = element_text(size = 10,
+      plot.subtitle = element_text(size = 12,
                                    color = "#626262"),
       plot.caption = element_text(hjust = 0,
                                   size = 6.0,
@@ -86,38 +104,38 @@ theme_set(
 #| warning: false
 #| echo: false
 
-bd_satis <- read.csv("01 Bases/satisf_int.csv") %>%
-  mutate(
-    sat_etiq = puntocoma2(ptot,1),
-    tooltip_etiq = glue::glue('<b>Satisfactorio: {sat_etiq}</b>')
-  )
+bd_satis <- read.csv("01 Bases/satisf_int.csv")
 
 ```
 
-::: {.column-screen}
-
-::: {.panel-tabset}
-
 ## 2.° grado de primaria
 
-Aquí se observan las tendencias históricas del **porcentaje de estudiantes que alcanzan el nivel Satisfactorio** en Lectura y Matemática para 2.° grado de primaria. 
+Estos resultados muestran cómo ha evolucionado el porcentaje de estudiantes de 2.° grado de primaria que alcanza el nivel de logro Satisfactorio a lo largo del tiempo. Permiten observar las tendencias generales en el desarrollo de aprendizajes en el país y reconocer los avances y desafíos que persisten en el desarrollo de las competencias evaluadas en este grado.
 
-```{r Gráfico Satisfactorio 2p estático}
+### Resultados Nacionales
+
+::: panel-tabset
+
+## Lectura
+
+```{r Gráfico Satisfactorio 2p Lectura - Nacional}
 #| message: false
 #| warning: false
 #| echo: false
 
-# Base de datos #
-#---------------#
-
 satisf_2p <- bd_satis %>%
-  filter(grado %in% "2.° grado de primaria")
+  filter(grado %in% "2.° grado de primaria") %>%  
+  filter(areaeval %in% "Lectura") %>% 
+  filter(estrato1 %in% "Nacional") %>%  
+  mutate( 
+    sat_etiq = puntocoma2(ptot,1), 
+    tooltip_etiq = glue::glue('<b>Año {Año}</b> <br>Satisfactorio: {sat_etiq}</b>') 
+  ) 
 
-# Gráfico # 
+# Gráfico #
 #---------#
 
 gsat_2p <- ggplot(satisf_2p, aes(x = Año, y = ptot)) +
-  facet_wrap(~areaeval) +
   geom_hline(
     yintercept = c(25,50,75),
     linetype = "dashed",
@@ -126,12 +144,12 @@ gsat_2p <- ggplot(satisf_2p, aes(x = Año, y = ptot)) +
     color = "#525252"
   ) +
   geom_line(
-    lwd = 0.2,
+    lwd = 1.0,
     alpha = 0.4,
     color = "#626262"
   ) +
   geom_point_interactive(
-    size = 3.0,
+    size = 7.0,
     color = color_satisf,
     aes(#Define lo que va a ir en el cuadro de texto
       tooltip = tooltip_etiq,
@@ -139,8 +157,8 @@ gsat_2p <- ggplot(satisf_2p, aes(x = Año, y = ptot)) +
       )
   ) +
   scale_x_continuous(
-    limits = c(2007,2025),
-    breaks = seq(2007,2025, by = 1)
+    limits = c(2007,2024),
+    breaks = seq(2007,2024, by = 1)
   ) +
   scale_y_continuous(
     limits = c(0,100),
@@ -148,10 +166,10 @@ gsat_2p <- ggplot(satisf_2p, aes(x = Año, y = ptot)) +
     labels = function(x) format(x, nsmall = 1, decimal.mark = ",")
   ) +
   annotate(#Define el bloque gris de pandemia
-    geom = "rect", 
-    xmin = 2019.5, 
-    xmax = 2021.5, 
-    ymin = 3.0, 
+    geom = "rect",
+    xmin = 2019.5,
+    xmax = 2021.5,
+    ymin = 3.0,
     ymax = 75.0,
     alpha = .2,
     fill = "#787878",
@@ -162,24 +180,25 @@ gsat_2p <- ggplot(satisf_2p, aes(x = Año, y = ptot)) +
   annotate(
     geom = "text",
     x = 2020.5,
-    y = 80.0,
+    y = 83.0,
     label = "Pandemia por \nCOVID-19",
-    size = 2.0,
+    size = 4.5,
     color = "#626262",
     alpha = 0.5
-  ) 
+  ) + 
+  labs(
+    title = "Porcentaje de estudiantes en nivel Satisfactorio"
+  )
 
 ```
 
-```{r Gráfico Satisfactorio 2p interactivo}
+```{r Gráfico Satisfactorio 2p Lectura - Nacional interactivo}
 #| message: false
 #| warning: false
 #| echo: false
-#| column: screen
 #| out-width: "100%"
 #| out-height: "100%"
-#| fig.width: 5.3
-#| fig.height: 3.0
+#| fig.height: 6.0
 #| fig-format: svg
 
 girafe(
@@ -202,34 +221,34 @@ options = list(
       font_weight = 400,
       font_size = '12pt'
       )
-    )
+    ),
+  opts_sizing(rescale = TRUE),
+  opts_toolbar(saveaspng = TRUE)
   )
 )
 
 ```
 
-### Tendencias por gestión de la escuela
+## Matemática
 
-### Tendencias por área geográfica
-
-## 4.° grado de primaria
-
-```{r Gráfico Satisfactorio 4p estático}
+```{r Gráfico Satisfactorio 2p Matemática - Nacional}
 #| message: false
 #| warning: false
 #| echo: false
 
-# Base de datos #
-#---------------#
+satisf_2p_mate <- bd_satis %>%
+  filter(grado %in% "2.° grado de primaria") %>%  
+  filter(areaeval %in% "Matemática") %>% 
+  filter(estrato1 %in% "Nacional") %>%  
+  mutate( 
+    sat_etiq = puntocoma2(ptot,1), 
+    tooltip_etiq = glue::glue('<b>Año {Año}</b> <br>Satisfactorio: {sat_etiq}</b>') 
+  ) 
 
-satisf_4p <- bd_satis %>%
-  filter(grado %in% "4.° grado de primaria")
-
-# Gráfico # 
+# Gráfico #
 #---------#
 
-gsat_4p <- ggplot(satisf_4p, aes(x = Año, y = ptot)) +
-  facet_wrap(~areaeval) +
+gsat_2p_mate <- ggplot(satisf_2p_mate, aes(x = Año, y = ptot)) +
   geom_hline(
     yintercept = c(25,50,75),
     linetype = "dashed",
@@ -238,12 +257,12 @@ gsat_4p <- ggplot(satisf_4p, aes(x = Año, y = ptot)) +
     color = "#525252"
   ) +
   geom_line(
-    lwd = 0.2,
+    lwd = 1.0,
     alpha = 0.4,
     color = "#626262"
   ) +
   geom_point_interactive(
-    size = 3.0,
+    size = 7.0,
     color = color_satisf,
     aes(#Define lo que va a ir en el cuadro de texto
       tooltip = tooltip_etiq,
@@ -251,8 +270,8 @@ gsat_4p <- ggplot(satisf_4p, aes(x = Año, y = ptot)) +
       )
   ) +
   scale_x_continuous(
-    limits = c(2016,2025),
-    breaks = seq(2016,2025, by = 1)
+    limits = c(2007,2024),
+    breaks = seq(2007,2024, by = 1)
   ) +
   scale_y_continuous(
     limits = c(0,100),
@@ -260,10 +279,10 @@ gsat_4p <- ggplot(satisf_4p, aes(x = Año, y = ptot)) +
     labels = function(x) format(x, nsmall = 1, decimal.mark = ",")
   ) +
   annotate(#Define el bloque gris de pandemia
-    geom = "rect", 
-    xmin = 2019.5, 
-    xmax = 2021.5, 
-    ymin = 3.0, 
+    geom = "rect",
+    xmin = 2019.5,
+    xmax = 2021.5,
+    ymin = 3.0,
     ymax = 75.0,
     alpha = .2,
     fill = "#787878",
@@ -274,28 +293,29 @@ gsat_4p <- ggplot(satisf_4p, aes(x = Año, y = ptot)) +
   annotate(
     geom = "text",
     x = 2020.5,
-    y = 80.0,
+    y = 83.0,
     label = "Pandemia por \nCOVID-19",
-    size = 2.0,
+    size = 4.5,
     color = "#626262",
     alpha = 0.5
-  ) 
+  ) + 
+  labs(
+    title = "Porcentaje de estudiantes en nivel Satisfactorio"
+  )
 
 ```
 
-```{r Gráfico Satisfactorio 4p interactivo}
+```{r Gráfico Satisfactorio 2p Matemática - Nacional interactivo}
 #| message: false
 #| warning: false
 #| echo: false
-#| column: screen
 #| out-width: "100%"
 #| out-height: "100%"
-#| fig.width: 5.3
-#| fig.height: 3.0
+#| fig.height: 6.0
 #| fig-format: svg
 
 girafe(
-ggobj = gsat_4p,
+ggobj = gsat_2p_mate,
 width_svg = 12,
 options = list(
   opts_hover(css = ''),
@@ -320,15 +340,1158 @@ options = list(
 
 ```
 
-## 6.° grado de primaria
-Gráfico o descripción.
+:::
 
-## 2.° grado de secundaria
-Gráfico o descripción.
+### Resultados por gestión
 
-## 5.° grado de secundaria
-Gráfico o descripción.
+Las diferencias en los logros de aprendizaje según el tipo de gestión (pública y privada) ofrecen una mirada complementaria sobre la equidad y la eficacia del sistema educativo. Analizar estas brechas en el tiempo ayuda a comprender cómo las condiciones relacionadas al tipo de gestión de las escuelas influyen en las oportunidades de aprendizaje de los estudiantes.
+
+::: panel-tabset
+
+## Lectura
+
+```{r Gráfico Satisfactorio 2p Lectura - Gestión}
+#| message: false
+#| warning: false
+#| echo: false
+
+satisf_2p_gest <- bd_satis %>%
+  filter(grado %in% "2.° grado de primaria") %>%  
+  filter(areaeval %in% "Lectura") %>% 
+  filter(estrato1 %in% "Gestión") %>%  
+  mutate( 
+    sat_etiq = puntocoma2(ptot,1), 
+    tooltip_etiq = glue::glue('<b>{estrato2} {Año}</b> <br>Satisfactorio: {sat_etiq}</b>') 
+  ) 
+
+# Gráfico #
+#---------#
+
+gsat_2p_gest <- ggplot(satisf_2p_gest, aes(x = Año, y = ptot, color = estrato2, group = estrato2)) +
+  geom_hline(
+    yintercept = c(25,50,75),
+    linetype = "dashed",
+    lwd = 0.2,
+    alpha = 0.2,
+    color = "#525252"
+  ) +
+  geom_line_interactive(
+    lwd = 1.0,
+    alpha = 0.4,
+    color = "#626262",
+    aes(
+      data_id = estrato2 
+      )
+  ) +
+  geom_point_interactive(
+    size = 7.0,
+    aes(#Define lo que va a ir en el cuadro de texto
+      tooltip = tooltip_etiq,
+      data_id = estrato2 
+      )
+  ) +
+  scale_x_continuous(
+    limits = c(2007,2024),
+    breaks = seq(2007,2024, by = 1)
+  ) +
+  scale_y_continuous(
+    limits = c(0,100),
+    breaks = c(25,50,75),
+    labels = function(x) format(x, nsmall = 1, decimal.mark = ",")
+  ) +
+  scale_color_manual(
+    values = c(sanzo.duo("c114"))
+  ) +
+  annotate(#Define el bloque gris de pandemia
+    geom = "rect",
+    xmin = 2019.5,
+    xmax = 2021.5,
+    ymin = 3.0,
+    ymax = 75.0,
+    alpha = .2,
+    fill = "#787878",
+    colour = "#525252",
+    linetype = "dashed",
+    lwd = 0.1
+  ) +
+  annotate(
+    geom = "text",
+    x = 2020.5,
+    y = 83.0,
+    label = "Pandemia por \nCOVID-19",
+    size = 4.5,
+    color = "#626262",
+    alpha = 0.5
+  ) + 
+  labs(
+  title = "Porcentaje de estudiantes en nivel Satisfactorio"
+  )
+
+```
+
+```{r Gráfico Satisfactorio 2p Lectura - Gestión interactivo}
+#| message: false
+#| warning: false
+#| echo: false
+#| out-width: "100%"
+#| out-height: "100%"
+#| fig.height: 6.4
+#| fig-format: svg
+
+girafe(
+ggobj = gsat_2p_gest,
+width_svg = 12,
+options = list(
+  opts_toolbar(saveaspng = FALSE),  # Desactiva el botón de descarga
+  opts_hover(css = ''),
+  opts_hover_inv(
+    css = girafe_css(
+      css = 'opacity:0.1;',
+      line = 'opacity: 0.005;'
+  )
+),
+  opts_tooltip(
+    css = htmltools::css(
+      background = "white",
+      border = '1px solid grey;',
+      border_radius = '6px',   # opcional: bordes redondeados
+      padding = '6px',
+      font_weight = 400,
+      font_size = '12pt'
+      )
+    )
+  )
+)
+
+```
+
+## Matemática
+
+```{r Gráfico Satisfactorio 2p Matemática - Gestión}
+#| message: false
+#| warning: false
+#| echo: false
+
+satisf_2p_mate_gest <- bd_satis %>%
+  filter(grado %in% "2.° grado de primaria") %>%  
+  filter(areaeval %in% "Matemática") %>% 
+  filter(estrato1 %in% "Gestión") %>%  
+  mutate( 
+    sat_etiq = puntocoma2(ptot,1), 
+    tooltip_etiq = glue::glue('<b>{estrato2} {Año}</b> <br>Satisfactorio: {sat_etiq}</b>') 
+  ) 
+
+# Gráfico #
+#---------#
+
+gsat_2p_mate_gest <- ggplot(satisf_2p_mate_gest, aes(x = Año, y = ptot, color = estrato2, group = estrato2)) +
+  geom_hline(
+    yintercept = c(25,50,75),
+    linetype = "dashed",
+    lwd = 0.2,
+    alpha = 0.2,
+    color = "#525252"
+  ) +
+  geom_line_interactive(
+    lwd = 1.0,
+    alpha = 0.4,
+    color = "#626262",
+    aes(
+      data_id = estrato2 
+      )
+  ) +
+  geom_point_interactive(
+    size = 7.0,
+    aes(#Define lo que va a ir en el cuadro de texto
+      tooltip = tooltip_etiq,
+      data_id = estrato2
+      )
+  ) +
+  scale_x_continuous(
+    limits = c(2007,2024),
+    breaks = seq(2007,2024, by = 1)
+  ) +
+  scale_y_continuous(
+    limits = c(0,100),
+    breaks = c(25,50,75),
+    labels = function(x) format(x, nsmall = 1, decimal.mark = ",")
+  ) +
+  scale_color_manual(
+    values = c(sanzo.duo("c114"))
+  ) +
+  annotate(#Define el bloque gris de pandemia
+    geom = "rect",
+    xmin = 2019.5,
+    xmax = 2021.5,
+    ymin = 3.0,
+    ymax = 75.0,
+    alpha = .2,
+    fill = "#787878",
+    colour = "#525252",
+    linetype = "dashed",
+    lwd = 0.1
+  ) +
+  annotate(
+    geom = "text",
+    x = 2020.5,
+    y = 83.0,
+    label = "Pandemia por \nCOVID-19",
+    size = 4.5,
+    color = "#626262",
+    alpha = 0.5
+  ) + 
+  labs(
+    title = "Porcentaje de estudiantes en nivel Satisfactorio"
+  )
+
+```
+
+```{r Gráfico Satisfactorio 2p Matemática - Gestión interactivo}
+#| message: false
+#| warning: false
+#| echo: false
+#| out-width: "100%"
+#| out-height: "100%"
+#| fig.height: 6.4
+#| fig-format: svg
+
+girafe(
+ggobj = gsat_2p_mate_gest,
+width_svg = 12,
+options = list(
+  opts_hover(css = ''),
+  opts_hover_inv(
+    css = girafe_css(
+      css = 'opacity:0.1;',
+      line = 'opacity: 0.005;'
+  )
+),
+  opts_tooltip(
+    css = htmltools::css(
+      background = "white",
+      border = '1px solid grey;',
+      border_radius = '6px',   # opcional: bordes redondeados
+      padding = '6px',
+      font_weight = 400,
+      font_size = '12pt'
+      )
+    )
+  )
+)
+
+```
 
 :::
+
+### Resultados por área geográfica
+
+Los resultados desagregados por área geográfica permiten identificar patrones vinculados al territorio y al contexto donde aprenden los estudiantes. Esta perspectiva muestra cómo factores asociados a la ruralidad o la urbanización pueden incidir en el logro de aprendizaje y orienta la formulación de políticas más contextualizadas. ***Se debe tomar en cuenta que luego del año 2019 el Ministerio de Educación adopta la definición de ruralidad del INEI, por lo que los resultados luego de ese año no son comparables con los anteriores.***
+
+::: panel-tabset
+
+## Lectura 2007-2019
+
+```{r Gráfico Satisfactorio 2p Lectura - Área 1}
+#| message: false
+#| warning: false
+#| echo: false
+
+satisf_2p_area <- bd_satis %>%
+  filter(Año %in% c(2007:2019)) %>% 
+  filter(grado %in% "2.° grado de primaria") %>%  
+  filter(areaeval %in% "Lectura") %>% 
+  filter(estrato1 %in% "Área") %>%  
+  mutate( 
+    sat_etiq = puntocoma2(ptot,1), 
+    tooltip_etiq = glue::glue('<b>{estrato2} {Año}</b> <br>Satisfactorio: {sat_etiq}</b>') 
+  ) 
+
+# Gráfico #
+#---------#
+
+gsat_2p_area <- ggplot(satisf_2p_area, aes(x = Año, y = ptot, color = estrato2, group = estrato2)) +
+  geom_hline(
+    yintercept = c(25,50,75),
+    linetype = "dashed",
+    lwd = 0.2,
+    alpha = 0.2,
+    color = "#525252"
+  ) +
+  geom_line_interactive(
+    lwd = 1.0,
+    alpha = 0.4,
+    color = "#626262",
+    aes(
+      data_id = estrato2 
+      )
+  ) +
+  geom_point_interactive(
+    size = 7.0,
+    aes(#Define lo que va a ir en el cuadro de texto
+      tooltip = tooltip_etiq,
+      data_id = estrato2
+      )
+  ) +
+  scale_x_continuous(
+    limits = c(2007,2019),
+    breaks = seq(2007,2019, by = 1)
+  ) +
+  scale_y_continuous(
+    limits = c(0,100),
+    breaks = c(25,50,75),
+    labels = function(x) format(x, nsmall = 1, decimal.mark = ",")
+  ) +
+  scale_color_manual(
+    values = c(sanzo.duo("c114"))
+  ) +
+  labs(
+    title = "Porcentaje de estudiantes en nivel Satisfactorio"
+  )
+
+```
+
+```{r Gráfico Satisfactorio 2p Lectura - Área 1 interactivo}
+#| message: false
+#| warning: false
+#| echo: false
+#| out-width: "100%"
+#| out-height: "100%"
+#| fig.height: 6.4
+#| fig-format: svg
+
+girafe(
+ggobj = gsat_2p_area,
+width_svg = 12,
+options = list(
+  opts_hover(css = ''),
+  opts_hover_inv(
+    css = girafe_css(
+      css = 'opacity:0.1;',
+      line = 'opacity: 0.005;'
+  )
+),
+  opts_tooltip(
+    css = htmltools::css(
+      background = "white",
+      border = '1px solid grey;',
+      border_radius = '6px',   # opcional: bordes redondeados
+      padding = '6px',
+      font_weight = 400,
+      font_size = '12pt'
+      )
+    ),
+  opts_sizing(rescale = TRUE),
+  opts_toolbar(saveaspng = TRUE)
+  )
+)
+
+```
+
+## Lectura 2019-2024
+
+```{r Gráfico Satisfactorio 2p Lectura - Área 2}
+#| message: false
+#| warning: false
+#| echo: false
+
+satisf_2p_area2 <- bd_satis %>%
+  filter(!Año %in% c(2007:2019)) %>% 
+  filter(grado %in% "2.° grado de primaria") %>%  
+  filter(areaeval %in% "Lectura") %>% 
+  filter(estrato1 %in% "Área") %>%  
+  mutate( 
+    sat_etiq = puntocoma2(ptot,1), 
+    tooltip_etiq = glue::glue('<b>{estrato2} {Año}</b> <br>Satisfactorio: {sat_etiq}</b>') 
+  ) 
+
+# Gráfico #
+#---------#
+
+gsat_2p_area2 <- ggplot(satisf_2p_area2, aes(x = Año, y = ptot, color = estrato2, group = estrato2)) +
+  geom_hline(
+    yintercept = c(25,50,75),
+    linetype = "dashed",
+    lwd = 0.2,
+    alpha = 0.2,
+    color = "#525252"
+  ) +
+  geom_line_interactive(
+    lwd = 1.0,
+    alpha = 0.4,
+    color = "#626262",
+    aes(
+      data_id = estrato2 
+      )
+  ) +
+  geom_point_interactive(
+    size = 7.0,
+    aes(#Define lo que va a ir en el cuadro de texto
+      tooltip = tooltip_etiq,
+      data_id = estrato2
+      )
+  ) +
+  scale_x_continuous(
+    limits = c(2019,2024),
+    breaks = seq(2020,2024, by = 1)
+  ) +
+  scale_y_continuous(
+    limits = c(0,100),
+    breaks = c(25,50,75),
+    labels = function(x) format(x, nsmall = 1, decimal.mark = ",")
+  ) +
+  scale_color_manual(
+    values = c(sanzo.duo("c114"))
+  ) +
+  labs(
+    title = "Porcentaje de estudiantes en nivel Satisfactorio"
+  ) +
+  annotate(#Define el bloque gris de pandemia
+    geom = "rect",
+    xmin = 2019.5,
+    xmax = 2021.5,
+    ymin = 3.0,
+    ymax = 75.0,
+    alpha = .2,
+    fill = "#787878",
+    colour = "#525252",
+    linetype = "dashed",
+    lwd = 0.1
+  ) +
+  annotate(
+    geom = "text",
+    x = 2020.5,
+    y = 83.0,
+    label = "Pandemia por \nCOVID-19",
+    size = 4.5,
+    color = "#626262",
+    alpha = 0.5
+  ) + 
+  labs(
+    title = "Porcentaje de estudiantes en nivel Satisfactorio"
+  )
+
+```
+
+```{r Gráfico Satisfactorio 2p Lectura - Área 2 interactivo}
+#| message: false
+#| warning: false
+#| echo: false
+#| out-width: "100%"
+#| out-height: "100%"
+#| fig.height: 6.4
+#| fig-format: svg
+
+girafe(
+ggobj = gsat_2p_area2,
+width_svg = 12,
+options = list(
+  opts_hover(css = ''),
+  opts_hover_inv(
+    css = girafe_css(
+      css = 'opacity:0.1;',
+      line = 'opacity: 0.005;'
+  )
+),
+  opts_tooltip(
+    css = htmltools::css(
+      background = "white",
+      border = '1px solid grey;',
+      border_radius = '6px',   # opcional: bordes redondeados
+      padding = '6px',
+      font_weight = 400,
+      font_size = '12pt'
+      )
+    )
+  )
+)
+
+```
+
+## Matemática 2007-2019
+
+```{r Gráfico Satisfactorio 2p Matemática - Área 1}
+#| message: false
+#| warning: false
+#| echo: false
+
+satisf_2p_mate_area <- bd_satis %>%
+  filter(Año %in% c(2007:2019)) %>% 
+  filter(grado %in% "2.° grado de primaria") %>%  
+  filter(areaeval %in% "Matemática") %>% 
+  filter(estrato1 %in% "Área") %>%  
+  mutate( 
+    sat_etiq = puntocoma2(ptot,1), 
+    tooltip_etiq = glue::glue('<b>{estrato2} {Año}</b> <br>Satisfactorio: {sat_etiq}</b>') 
+  ) 
+
+# Gráfico #
+#---------#
+
+gsat_2p_mate_area <- ggplot(satisf_2p_mate_area, aes(x = Año, y = ptot, color = estrato2, group = estrato2)) +
+  geom_hline(
+    yintercept = c(25,50,75),
+    linetype = "dashed",
+    lwd = 0.2,
+    alpha = 0.2,
+    color = "#525252"
+  ) +
+  geom_line_interactive(
+    lwd = 1.0,
+    alpha = 0.4,
+    color = "#626262",
+    aes(
+      data_id = estrato2 
+      )
+  ) +
+  geom_point_interactive(
+    size = 7.0,
+    aes(#Define lo que va a ir en el cuadro de texto
+      tooltip = tooltip_etiq,
+      data_id = estrato2
+      )
+  ) +
+  scale_x_continuous(
+    limits = c(2007,2019),
+    breaks = seq(2007,2019, by = 1)
+  ) +
+  scale_y_continuous(
+    limits = c(0,100),
+    breaks = c(25,50,75),
+    labels = function(x) format(x, nsmall = 1, decimal.mark = ",")
+  ) +
+  scale_color_manual(
+    values = c(sanzo.duo("c114"))
+  ) +
+  labs(
+    title = "Porcentaje de estudiantes en nivel Satisfactorio"
+  )
+
+```
+
+```{r Gráfico Satisfactorio 2p Matemática - Área 1 interactivo}
+#| message: false
+#| warning: false
+#| echo: false
+#| out-width: "100%"
+#| out-height: "100%"
+#| fig.height: 6.4
+#| fig-format: svg
+
+girafe(
+ggobj = gsat_2p_mate_area,
+width_svg = 12,
+options = list(
+  opts_hover(css = ''),
+  opts_hover_inv(
+    css = girafe_css(
+      css = 'opacity:0.1;',
+      line = 'opacity: 0.005;'
+  )
+),
+  opts_tooltip(
+    css = htmltools::css(
+      background = "white",
+      border = '1px solid grey;',
+      border_radius = '6px',   # opcional: bordes redondeados
+      padding = '6px',
+      font_weight = 400,
+      font_size = '12pt'
+      )
+    )
+  )
+)
+
+```
+
+## Matemática 2019-2024
+
+```{r Gráfico Satisfactorio 2p Matemática - Área 2}
+#| message: false
+#| warning: false
+#| echo: false
+
+satisf_2p_mate_area <- bd_satis %>%
+  filter(!Año %in% c(2007:2019)) %>% 
+  filter(grado %in% "2.° grado de primaria") %>%  
+  filter(areaeval %in% "Matemática") %>% 
+  filter(estrato1 %in% "Área") %>%  
+  mutate( 
+    sat_etiq = puntocoma2(ptot,1), 
+    tooltip_etiq = glue::glue('<b>{estrato2} {Año}</b> <br>Satisfactorio: {sat_etiq}</b>') 
+  ) 
+
+# Gráfico #
+#---------#
+
+gsat_2p_mate_area <- ggplot(satisf_2p_mate_area, aes(x = Año, y = ptot, color = estrato2, group = estrato2)) +
+  geom_hline(
+    yintercept = c(25,50,75),
+    linetype = "dashed",
+    lwd = 0.2,
+    alpha = 0.2,
+    color = "#525252"
+  ) +
+  geom_line_interactive(
+    lwd = 1.0,
+    alpha = 0.4,
+    color = "#626262",
+    aes(
+      data_id = estrato2 
+      )
+  ) +
+  geom_point_interactive(
+    size = 7.0,
+    aes(#Define lo que va a ir en el cuadro de texto
+      tooltip = tooltip_etiq,
+      data_id = estrato2
+      )
+  ) +
+  scale_x_continuous(
+    limits = c(2019,2024),
+    breaks = seq(2020,2024, by = 1)
+  ) +
+  scale_y_continuous(
+    limits = c(0,100),
+    breaks = c(25,50,75),
+    labels = function(x) format(x, nsmall = 1, decimal.mark = ",")
+  ) +
+  scale_color_manual(
+    values = c(sanzo.duo("c114"))
+  ) +
+  annotate(#Define el bloque gris de pandemia
+    geom = "rect",
+    xmin = 2019.5,
+    xmax = 2021.5,
+    ymin = 3.0,
+    ymax = 75.0,
+    alpha = .2,
+    fill = "#787878",
+    colour = "#525252",
+    linetype = "dashed",
+    lwd = 0.1
+  ) +
+  annotate(
+    geom = "text",
+    x = 2020.5,
+    y = 83.0,
+    label = "Pandemia por \nCOVID-19",
+    size = 4.5,
+    color = "#626262",
+    alpha = 0.5
+  ) + 
+  labs(
+    title = "Porcentaje de estudiantes en nivel Satisfactorio"
+  )
+
+```
+
+```{r Gráfico Satisfactorio 2p Matemática - Área 2 interactivo}
+#| message: false
+#| warning: false
+#| echo: false
+#| out-width: "100%"
+#| out-height: "100%"
+#| fig.height: 6.4
+#| fig-format: svg
+
+girafe(
+ggobj = gsat_2p_mate_area,
+width_svg = 12,
+options = list(
+  opts_hover(css = ''),
+  opts_hover_inv(
+    css = girafe_css(
+      css = 'opacity:0.1;',
+      line = 'opacity: 0.005;'
+  )
+),
+  opts_tooltip(
+    css = htmltools::css(
+      background = "white",
+      border = '1px solid grey;',
+      border_radius = '6px',   # opcional: bordes redondeados
+      padding = '6px',
+      font_weight = 400,
+      font_size = '12pt'
+      )
+    )
+  )
+)
+
+```
+:::
+
+## 4.° grado de primaria
+
+Estos resultados muestran cómo ha evolucionado el porcentaje de estudiantes de 4.° grado de primaria que alcanza el nivel de logro Satisfactorio a lo largo del tiempo. Permiten observar las tendencias generales en el desarrollo de aprendizajes en el país y reconocer los avances y desafíos que persisten en el desarrollo de las competencias evaluadas en este grado.
+
+### Resultados Nacionales
+
+::: panel-tabset
+
+## Lectura
+
+```{r Gráfico Satisfactorio 4p Lectura - Nacional}
+#| message: false
+#| warning: false
+#| echo: false
+
+satisf_4p <- bd_satis %>%
+  filter(grado %in% "4.° grado de primaria") %>%  
+  filter(areaeval %in% "Lectura") %>% 
+  filter(estrato1 %in% "Nacional") %>%  
+  mutate( 
+    sat_etiq = puntocoma2(ptot,1), 
+    tooltip_etiq = glue::glue('<b>Año {Año}</b> <br>Satisfactorio: {sat_etiq}</b>') 
+  ) 
+
+# Gráfico #
+#---------#
+
+gsat_4p <- ggplot(satisf_4p, aes(x = Año, y = ptot)) +
+  geom_hline(
+    yintercept = c(25,50,75),
+    linetype = "dashed",
+    lwd = 0.2,
+    alpha = 0.2,
+    color = "#525252"
+  ) +
+  geom_line(
+    lwd = 1.0,
+    alpha = 0.4,
+    color = "#626262"
+  ) +
+  geom_point_interactive(
+    size = 7.0,
+    color = color_satisf,
+    aes(#Define lo que va a ir en el cuadro de texto
+      tooltip = tooltip_etiq,
+      data_id = grado
+      )
+  ) +
+  scale_x_continuous(
+    limits = c(2016,2024),
+    breaks = seq(2007,2024, by = 1)
+  ) +
+  scale_y_continuous(
+    limits = c(0,100),
+    breaks = c(25,50,75),
+    labels = function(x) format(x, nsmall = 1, decimal.mark = ",")
+  ) +
+  annotate(#Define el bloque gris de pandemia
+    geom = "rect",
+    xmin = 2019.5,
+    xmax = 2021.5,
+    ymin = 3.0,
+    ymax = 75.0,
+    alpha = .2,
+    fill = "#787878",
+    colour = "#525252",
+    linetype = "dashed",
+    lwd = 0.1
+  ) +
+  annotate(
+    geom = "text",
+    x = 2020.5,
+    y = 83.0,
+    label = "Pandemia por \nCOVID-19",
+    size = 4.5,
+    color = "#626262",
+    alpha = 0.5
+  ) + 
+  labs(
+    title = "Porcentaje de estudiantes en nivel Satisfactorio"
+  )
+
+```
+
+```{r Gráfico Satisfactorio 4p Lectura - Nacional interactivo}
+#| message: false
+#| warning: false
+#| echo: false
+#| out-width: "100%"
+#| out-height: "100%"
+#| fig.height: 6.0
+#| fig-format: svg
+
+girafe(
+ggobj = gsat_4p,
+width_svg = 12,
+options = list(
+  opts_hover(css = ''),
+  opts_hover_inv(
+    css = girafe_css(
+      css = 'opacity:0.1;',
+      line = 'opacity: 0.005;'
+  )
+),
+  opts_tooltip(
+    css = htmltools::css(
+      background = "white",
+      border = '1px solid grey;',
+      border_radius = '6px',   # opcional: bordes redondeados
+      padding = '6px',
+      font_weight = 400,
+      font_size = '12pt'
+      )
+    ),
+  opts_sizing(rescale = TRUE),
+  opts_toolbar(saveaspng = TRUE)
+  )
+)
+
+```
+
+## Matemática
+
+```{r Gráfico Satisfactorio 4p Matemática - Nacional}
+#| message: false
+#| warning: false
+#| echo: false
+
+satisf_4p_mate <- bd_satis %>%
+  filter(grado %in% "4.° grado de primaria") %>%  
+  filter(areaeval %in% "Matemática") %>% 
+  filter(estrato1 %in% "Nacional") %>%  
+  mutate( 
+    sat_etiq = puntocoma2(ptot,1), 
+    tooltip_etiq = glue::glue('<b>Año {Año}</b> <br>Satisfactorio: {sat_etiq}</b>') 
+  ) 
+
+# Gráfico #
+#---------#
+
+gsat_4p_mate <- ggplot(satisf_4p_mate, aes(x = Año, y = ptot)) +
+  geom_hline(
+    yintercept = c(25,50,75),
+    linetype = "dashed",
+    lwd = 0.2,
+    alpha = 0.2,
+    color = "#525252"
+  ) +
+  geom_line(
+    lwd = 1.0,
+    alpha = 0.4,
+    color = "#626262"
+  ) +
+  geom_point_interactive(
+    size = 7.0,
+    color = color_satisf,
+    aes(#Define lo que va a ir en el cuadro de texto
+      tooltip = tooltip_etiq,
+      data_id = grado
+      )
+  ) +
+  scale_x_continuous(
+    limits = c(2016,2024),
+    breaks = seq(2016,2024, by = 1)
+  ) +
+  scale_y_continuous(
+    limits = c(0,100),
+    breaks = c(25,50,75),
+    labels = function(x) format(x, nsmall = 1, decimal.mark = ",")
+  ) +
+  annotate(#Define el bloque gris de pandemia
+    geom = "rect",
+    xmin = 2019.5,
+    xmax = 2021.5,
+    ymin = 3.0,
+    ymax = 75.0,
+    alpha = .2,
+    fill = "#787878",
+    colour = "#525252",
+    linetype = "dashed",
+    lwd = 0.1
+  ) +
+  annotate(
+    geom = "text",
+    x = 2020.5,
+    y = 83.0,
+    label = "Pandemia por \nCOVID-19",
+    size = 4.5,
+    color = "#626262",
+    alpha = 0.5
+  ) + 
+  labs(
+    title = "Porcentaje de estudiantes en nivel Satisfactorio"
+  )
+
+```
+
+```{r Gráfico Satisfactorio 4p Matemática - Nacional interactivo}
+#| message: false
+#| warning: false
+#| echo: false
+#| out-width: "100%"
+#| out-height: "100%"
+#| fig.height: 6.0
+#| fig-format: svg
+
+girafe(
+ggobj = gsat_4p_mate,
+width_svg = 12,
+options = list(
+  opts_hover(css = ''),
+  opts_hover_inv(
+    css = girafe_css(
+      css = 'opacity:0.1;',
+      line = 'opacity: 0.005;'
+  )
+),
+  opts_tooltip(
+    css = htmltools::css(
+      background = "white",
+      border = '1px solid grey;',
+      border_radius = '6px',   # opcional: bordes redondeados
+      padding = '6px',
+      font_weight = 400,
+      font_size = '12pt'
+      )
+    )
+  )
+)
+
+```
+
+:::
+
+### Resultados por gestión
+
+Las diferencias en los logros de aprendizaje según el tipo de gestión (pública y privada) ofrecen una mirada complementaria sobre la equidad y la eficacia del sistema educativo. Analizar estas brechas en el tiempo ayuda a comprender cómo las condiciones relacionadas al tipo de gestión de las escuelas influyen en las oportunidades de aprendizaje de los estudiantes.
+
+::: panel-tabset
+
+## Lectura
+
+```{r Gráfico Satisfactorio 4p Lectura - Gestión}
+#| message: false
+#| warning: false
+#| echo: false
+
+satisf_4p_gest <- bd_satis %>%
+  filter(grado %in% "4.° grado de primaria") %>%  
+  filter(areaeval %in% "Lectura") %>% 
+  filter(estrato1 %in% "Gestión") %>%  
+  mutate( 
+    sat_etiq = puntocoma2(ptot,1), 
+    tooltip_etiq = glue::glue('<b>{estrato2} {Año}</b> <br>Satisfactorio: {sat_etiq}</b>') 
+  ) 
+
+# Gráfico #
+#---------#
+
+gsat_4p_gest <- ggplot(satisf_4p_gest, aes(x = Año, y = ptot, color = estrato2, group = estrato2)) +
+  geom_hline(
+    yintercept = c(25,50,75),
+    linetype = "dashed",
+    lwd = 0.2,
+    alpha = 0.2,
+    color = "#525252"
+  ) +
+  geom_line_interactive(
+    lwd = 1.0,
+    alpha = 0.4,
+    color = "#626262",
+    aes(
+      data_id = estrato2 
+      )
+  ) +
+  geom_point_interactive(
+    size = 7.0,
+    aes(#Define lo que va a ir en el cuadro de texto
+      tooltip = tooltip_etiq,
+      data_id = estrato2 
+      )
+  ) +
+  scale_x_continuous(
+    limits = c(2016,2024),
+    breaks = seq(2016,2024, by = 1)
+  ) +
+  scale_y_continuous(
+    limits = c(0,100),
+    breaks = c(25,50,75),
+    labels = function(x) format(x, nsmall = 1, decimal.mark = ",")
+  ) +
+  scale_color_manual(
+    values = c(sanzo.duo("c114"))
+  ) +
+  annotate(#Define el bloque gris de pandemia
+    geom = "rect",
+    xmin = 2019.5,
+    xmax = 2021.5,
+    ymin = 3.0,
+    ymax = 75.0,
+    alpha = .2,
+    fill = "#787878",
+    colour = "#525252",
+    linetype = "dashed",
+    lwd = 0.1
+  ) +
+  annotate(
+    geom = "text",
+    x = 2020.5,
+    y = 83.0,
+    label = "Pandemia por \nCOVID-19",
+    size = 4.5,
+    color = "#626262",
+    alpha = 0.5
+  ) + 
+  labs(
+  title = "Porcentaje de estudiantes en nivel Satisfactorio"
+  )
+
+```
+
+```{r Gráfico Satisfactorio 4p Lectura - Gestión interactivo}
+#| message: false
+#| warning: false
+#| echo: false
+#| out-width: "100%"
+#| out-height: "100%"
+#| fig.height: 6.4
+#| fig-format: svg
+
+girafe(
+ggobj = gsat_4p_gest,
+width_svg = 12,
+options = list(
+  opts_toolbar(saveaspng = FALSE),  # Desactiva el botón de descarga
+  opts_hover(css = ''),
+  opts_hover_inv(
+    css = girafe_css(
+      css = 'opacity:0.1;',
+      line = 'opacity: 0.005;'
+  )
+),
+  opts_tooltip(
+    css = htmltools::css(
+      background = "white",
+      border = '1px solid grey;',
+      border_radius = '6px',   # opcional: bordes redondeados
+      padding = '6px',
+      font_weight = 400,
+      font_size = '12pt'
+      )
+    )
+  )
+)
+
+```
+
+## Matemática
+
+```{r Gráfico Satisfactorio 4p Matemática - Gestión}
+#| message: false
+#| warning: false
+#| echo: false
+
+satisf_4p_mate_gest <- bd_satis %>%
+  filter(grado %in% "4.° grado de primaria") %>%  
+  filter(areaeval %in% "Matemática") %>% 
+  filter(estrato1 %in% "Gestión") %>%  
+  mutate( 
+    sat_etiq = puntocoma2(ptot,1), 
+    tooltip_etiq = glue::glue('<b>{estrato2} {Año}</b> <br>Satisfactorio: {sat_etiq}</b>') 
+  ) 
+
+# Gráfico #
+#---------#
+
+gsat_4p_mate_gest <- ggplot(satisf_4p_mate_gest, aes(x = Año, y = ptot, color = estrato2, group = estrato2)) +
+  geom_hline(
+    yintercept = c(25,50,75),
+    linetype = "dashed",
+    lwd = 0.2,
+    alpha = 0.2,
+    color = "#525252"
+  ) +
+  geom_line_interactive(
+    lwd = 1.0,
+    alpha = 0.4,
+    color = "#626262",
+    aes(
+      data_id = estrato2 
+      )
+  ) +
+  geom_point_interactive(
+    size = 7.0,
+    aes(#Define lo que va a ir en el cuadro de texto
+      tooltip = tooltip_etiq,
+      data_id = estrato2
+      )
+  ) +
+  scale_x_continuous(
+    limits = c(2016,2024),
+    breaks = seq(2016,2024, by = 1)
+  ) +
+  scale_y_continuous(
+    limits = c(0,100),
+    breaks = c(25,50,75),
+    labels = function(x) format(x, nsmall = 1, decimal.mark = ",")
+  ) +
+  scale_color_manual(
+    values = c(sanzo.duo("c114"))
+  ) +
+  annotate(#Define el bloque gris de pandemia
+    geom = "rect",
+    xmin = 2019.5,
+    xmax = 2021.5,
+    ymin = 3.0,
+    ymax = 75.0,
+    alpha = .2,
+    fill = "#787878",
+    colour = "#525252",
+    linetype = "dashed",
+    lwd = 0.1
+  ) +
+  annotate(
+    geom = "text",
+    x = 2020.5,
+    y = 83.0,
+    label = "Pandemia por \nCOVID-19",
+    size = 4.5,
+    color = "#626262",
+    alpha = 0.5
+  ) + 
+  labs(
+    title = "Porcentaje de estudiantes en nivel Satisfactorio"
+  )
+
+```
+
+```{r Gráfico Satisfactorio 4p Matemática - Gestión interactivo}
+#| message: false
+#| warning: false
+#| echo: false
+#| out-width: "100%"
+#| out-height: "100%"
+#| fig.height: 6.4
+#| fig-format: svg
+
+girafe(
+ggobj = gsat_4p_mate_gest,
+width_svg = 12,
+options = list(
+  opts_hover(css = ''),
+  opts_hover_inv(
+    css = girafe_css(
+      css = 'opacity:0.1;',
+      line = 'opacity: 0.005;'
+  )
+),
+  opts_tooltip(
+    css = htmltools::css(
+      background = "white",
+      border = '1px solid grey;',
+      border_radius = '6px',   # opcional: bordes redondeados
+      padding = '6px',
+      font_weight = 400,
+      font_size = '12pt'
+      )
+    )
+  )
+)
+
+```
 
 :::

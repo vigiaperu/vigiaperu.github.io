@@ -1,6 +1,14 @@
 ---
 title: ""
-format: html
+format:
+  html:
+    theme:
+      light: default
+      dark: darkly
+    css: styles.scss
+    toggle:
+      icon: "circle-half"
+      tooltip: "Cambiar a modo oscuro"
 ---
 
 ## Resultados regionales de logros de aprendizaje en el tiempo

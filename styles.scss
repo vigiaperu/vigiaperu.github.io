@@ -27,3 +27,7 @@ body {
   font-size: 16px;  /* Usa el tamaño base de arriba */
 }
 
+/*-- scss:rules --*/
+.sidebar nav[role="doc-toc"] ul {
+  display: block;
+}
