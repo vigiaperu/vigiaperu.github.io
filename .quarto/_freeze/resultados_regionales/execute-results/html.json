@@ -1,0 +1,17 @@
+{
+  "hash": "5f48fdd0eb1b1319b6a4cf73aad7b56a",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"\"\nformat: html\n---\n\n## Resultados regionales de logros de aprendizaje en el tiempo\n\n\n::: {.cell}\n\n:::\n\n\n\n::: {.cell}\n\n:::\n\n\n\n::: {.cell}\n\n:::\n\n\n\n::: {.cell}\n\n:::\n\n\n::: {.column-screen}\n\n::: {.panel-tabset}\n\n### 2.° grado de primaria\nGráfico o descripción.\n\n### 4.° grado de primaria\nGráfico o descripción.\n\n### 6.° grado de primaria\nGráfico o descripción.\n\n### 2.° grado de secundaria\nGráfico o descripción.\n\n### 5.° grado de secundaria\nGráfico o descripción.\n\n:::\n\n:::",
+    "supporting": [
+      "resultados_regionales_files"
+    ],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}

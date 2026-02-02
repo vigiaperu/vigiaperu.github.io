@@ -22,7 +22,6 @@ library(sanzo)
 library(ggiraph)
 library(glue)
 library(ggforce)
-
 ```
 
 ```{r Funciones especiales, message=FALSE, warning=FALSE, echo=FALSE}
@@ -238,7 +237,7 @@ g1 <- ggplot(enla_int, aes(x = año, y = ejey, color = eva, group = ejey)) +
   annotate(
     geom = "text",
     x = 2020.5,
-    y = 11.8,
+    y = 12.0,
     label = "Pandemia por \nCOVID-19",
     size = 3.0,
     color = "#626262"

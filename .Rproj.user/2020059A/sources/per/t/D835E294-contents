@@ -1,0 +1,438 @@
+---
+title: "Untitled"
+format: html
+---
+
+```{r Configuración inicial}
+
+# Limpia el entorno de trabajo de R #
+#-----------------------------------#
+
+rm(list=ls()) 
+
+options(scipen = 999)
+# Configura las opciones globales para los chunks de código en un documento #
+#---------------------------------------------------------------------------#
+
+knitr::opts_chunk$set(echo=TRUE,      # Hace que el código del chunk se muestre en el documento final.
+                      warning=FALSE,  # Suprime la visualización de advertencias generadas en el documento final. 
+                      message=FALSE)  # Evita que se muestren mensajes en el documento final.
+```
+
+```{r Librerías, message=FALSE, warning=FALSE}
+
+library(foreign)    # Importar y exportar bases de spss
+library(openxlsx)   # Facilita la lectura de archivos de Excel (".xls" y ".xlsx")
+library(fst)        # Abre archivos ".fst, que son extremadamente rápidos para guardar y cargar grandes conjuntos de datos
+library(tidyverse)  # Un conjunto de paquetes interrelacionados diseñados para análisis de datos
+library(ggplot2)    # Para crear gráficos
+library(ggtext)     # Extiende las capacidades de personalización de texto en gráficos creados con ggplot2
+library(ggpubr)     # Proporciona funciones de alto nivel para crear gráficos de publicación con ggplot2
+library(gt)         # Permite convertir data.tables en tablas con un formato bonito
+library(survey)     # Permite analizar datos provenientes de muestras complejas
+library(ggh4x)      # Permite mejorar la estética de los gráficos
+library(legendry)   # Permite crear y posicionar leyendas personalizadas en gráficos
+library(Hmisc)      # Herramientas para análisis de datos
+library(ggridges)   # Extiende ggplot2 para crear gráficos de densidad por grupos
+library(stringi)    # Permite manipulación de cadenas de texto
+library(patchwork)  # Permite combinar gráficos
+library(ggrepel)    # Permite crear etiquetas con distanciamiento automático 
+library(scales)     # Permite editar tonos, formatos de número y texto
+library(sanzo)      # Paleta de combinación de colores de Sanzo Wada
+
+``` 
+
+```{r Llamado de funciones}
+
+source(url("https://raw.githubusercontent.com/Manumarc/Resultados-ENLA/main/funciones.R"))
+
+```
+
+```{r Bases de datos}
+
+#===============================================================================#
+# Llamado de bases de 2.° grado de primaria 
+#===============================================================================#
+
+nombres_bases2p <- c(
+  paste0("vigia/01 Bases/enla2p_",2007:2016,".fst"),
+  paste0("vigia/01 Bases/enla2p_",2018:2019,".fst"),
+  paste0("vigia/01 Bases/enla2p_",2022:2023,".fst")
+) 
+
+bases2p <- map(nombres_bases2p, ~ read.fst(.x)) %>% 
+  map(
+    ~.x %>%
+      mutate(
+        across(
+          c(
+            medida500_L, medida500_M,
+            peso_M, peso_L
+          ),
+          as.numeric
+        )
+      )
+  )
+
+#===============================================================================#
+# Llamado de bases de 4.° grado de primaria 
+#===============================================================================#
+
+nombres_bases4p <- c(
+  paste0("vigia/01 Bases/enla4p_",2016,".fst"),
+  paste0("vigia/01 Bases/enla4p_",2018:2019,".fst"),
+  paste0("vigia/01 Bases/enla4p_",2022:2024,".fst")
+) 
+
+bases4p <- map(nombres_bases4p, ~ read.fst(.x)) %>%
+  map(
+    ~{
+      if ("ajuste_por_no_respuesta_M" %in% names(.x)) {
+        names(.x)[names(.x) == "ajuste_por_no_respuesta_M"] <- "peso_M"
+      }
+      if ("ajuste_por_no_respuesta_L" %in% names(.x)) {
+        names(.x)[names(.x) == "ajuste_por_no_respuesta_L"] <- "peso_L"
+      }
+      .x %>%
+        mutate(
+          across(
+            c(medida500_L, medida500_M, 
+              peso_M, peso_L),
+            as.numeric
+          )
+        ) %>% 
+        mutate(
+          across(
+            c(grupo_L,grupo_M,
+              gestion2,area),
+            as.character
+          )
+        ) %>% 
+        mutate_at(
+          vars(grupo_L,grupo_M),
+          ~case_when(
+            . %in% "0" ~ "Previo al inicio",
+            . %in% "1" ~ "En inicio",
+            . %in% "2" ~ "En proceso",
+            . %in% "3" ~ "Satisfactorio",
+            TRUE ~ .
+          )
+        )
+    }
+  )
+
+
+#===============================================================================#
+# Llamado de bases de 6.° grado de primaria 
+#===============================================================================#
+
+
+```
+
+```{r Satisfactorio 2P - Nacional}
+
+#--------------------------#
+# Satisfactorio en Lectura #  
+#--------------------------#
+
+satisf_lec2p <- bind_rows(
+  bases2p %>% 
+    map(
+      ~.x %>% 
+        filter(!is.na(grupo_L)) %>% 
+        group_by(Año,grupo_L) %>% 
+        summarise(tot = sum(peso_L, na.rm = T)) %>%
+        mutate(ptot = redondear(tot/sum(tot)*100,1)) %>% 
+        filter(grupo_L %in% "Satisfactorio")
+    )
+) %>% 
+  mutate(
+    grado = "2.° grado de primaria",
+    areaeval = "Lectura",
+    estrato1 = "Nacional",
+    estrato2 = "Nacional"
+  ) %>% 
+  dplyr::select(-grupo_L)
+
+#-----------------------------#
+# Satisfactorio en Matemática #  
+#-----------------------------#
+
+satisf_mat2p <- bind_rows(
+  bases2p %>% 
+    map(
+      ~.x %>% 
+        filter(!is.na(grupo_M)) %>% 
+        group_by(Año,grupo_M) %>% 
+        summarise(tot = sum(peso_M, na.rm = T)) %>%
+        mutate(ptot = redondear(tot/sum(tot)*100,1)) %>% 
+        filter(grupo_M %in% "Satisfactorio")
+    )
+) %>% 
+  mutate(
+    grado = "2.° grado de primaria",
+    areaeval = "Matemática",
+    estrato1 = "Nacional",
+    estrato2 = "Nacional"
+  ) %>% 
+  dplyr::select(-grupo_M)
+
+nac2p <- rbind(satisf_lec2p,satisf_mat2p) %>% 
+  dplyr::select(Año,grado,areaeval,estrato1,estrato2,ptot)
+
+```
+
+```{r Satisfactorio 2P - Gestión}
+
+gest_satisf_lec2p <- bind_rows(
+  bases2p %>% 
+    map(
+      ~.x %>% 
+        filter(!is.na(grupo_L)) %>% 
+        group_by(Año,gestion2,grupo_L) %>% 
+        summarise(tot = sum(peso_L, na.rm = T)) %>%
+        mutate(ptot = redondear(tot/sum(tot)*100,1)) %>% 
+        filter(grupo_L %in% "Satisfactorio")
+    )
+) %>% 
+  mutate(
+    grado = "2.° grado de primaria",
+    areaeval = "Lectura",
+    estrato1 = "Gestión"
+  ) %>% 
+  dplyr::select(-grupo_L) %>% 
+  rename(estrato2 = gestion2)
+
+gest_satisf_mat2p <- bind_rows(
+  bases2p %>% 
+    map(
+      ~.x %>% 
+        filter(!is.na(grupo_M)) %>% 
+        group_by(Año,gestion2,grupo_M) %>% 
+        summarise(tot = sum(peso_L, na.rm = T)) %>%
+        mutate(ptot = redondear(tot/sum(tot)*100,1)) %>% 
+        filter(grupo_M %in% "Satisfactorio")
+    )
+) %>% 
+  mutate(
+    grado = "2.° grado de primaria",
+    areaeval = "Matemática",
+    estrato1 = "Gestión"
+  ) %>% 
+  dplyr::select(-grupo_M) %>% 
+  rename(estrato2 = gestion2)
+
+gest2p <- rbind(gest_satisf_lec2p,gest_satisf_mat2p) %>% 
+  dplyr::select(Año,grado,areaeval,estrato1,estrato2,ptot)
+
+```
+
+```{r Satisfactorio 2P - Área geográfica}
+
+area_satisf_lec2p <- bind_rows(
+  bases2p %>% 
+    map(
+      ~.x %>% 
+        filter(!is.na(grupo_L)) %>% 
+        group_by(Año,area,grupo_L) %>% 
+        summarise(tot = sum(peso_L, na.rm = T)) %>%
+        mutate(ptot = redondear(tot/sum(tot)*100,1)) %>% 
+        filter(grupo_L %in% "Satisfactorio")
+    )
+) %>% 
+  mutate(
+    grado = "2.° grado de primaria",
+    areaeval = "Lectura",
+    estrato1 = "Área"
+  ) %>% 
+  dplyr::select(-grupo_L) %>% 
+  rename(estrato2 = area)
+
+area_satisf_mat2p <- bind_rows(
+  bases2p %>% 
+    map(
+      ~.x %>% 
+        filter(!is.na(grupo_M)) %>% 
+        group_by(Año,area,grupo_M) %>% 
+        summarise(tot = sum(peso_L, na.rm = T)) %>%
+        mutate(ptot = redondear(tot/sum(tot)*100,1)) %>% 
+        filter(grupo_M %in% "Satisfactorio")
+    )
+) %>% 
+  mutate(
+    grado = "2.° grado de primaria",
+    areaeval = "Matemática",
+    estrato1 = "Área"
+  ) %>% 
+  dplyr::select(-grupo_M) %>% 
+  rename(estrato2 = area)
+
+area2p <- rbind(area_satisf_lec2p,area_satisf_mat2p) %>% 
+  dplyr::select(Año,grado,areaeval,estrato1,estrato2,ptot)
+
+```
+
+```{r Satisfactorio 4P - Nacional}
+
+#--------------------------#
+# Satisfactorio en Lectura #  
+#--------------------------#
+
+satisf_lec4p <- bind_rows(
+  bases4p %>% 
+    map(
+      ~.x %>% 
+        filter(!is.na(grupo_L)) %>% 
+        group_by(Año,grupo_L) %>% 
+        summarise(tot = sum(peso_L, na.rm = T)) %>%
+        mutate(ptot = redondear(tot/sum(tot)*100,1)) %>% 
+        filter(grupo_L %in% "Satisfactorio")
+    )
+) %>% 
+  mutate(
+    grado = "4.° grado de primaria",
+    areaeval = "Lectura",
+    estrato1 = "Nacional",
+    estrato2 = "Nacional"
+  ) %>% 
+  dplyr::select(-grupo_L)
+
+#-----------------------------#
+# Satisfactorio en Matemática #  
+#-----------------------------#
+
+satisf_mat4p <- bind_rows(
+  bases4p %>% 
+    map(
+      ~.x %>% 
+        filter(!is.na(grupo_M)) %>% 
+        group_by(Año,grupo_M) %>% 
+        summarise(tot = sum(peso_M, na.rm = T)) %>%
+        mutate(ptot = redondear(tot/sum(tot)*100,1)) %>% 
+        filter(grupo_M %in% "Satisfactorio")
+    )
+) %>% 
+  mutate(
+    grado = "4.° grado de primaria",
+    areaeval = "Matemática",
+    estrato1 = "Nacional",
+    estrato2 = "Nacional"
+  ) %>% 
+  dplyr::select(-grupo_M)
+
+nac4p <- rbind(satisf_lec4p,satisf_mat4p) %>% 
+  dplyr::select(Año,grado,areaeval,estrato1,estrato2,ptot)
+
+```
+
+```{r Satisfactorio 4P - Gestión}
+
+gest_satisf_lec4p <- bind_rows(
+  bases4p %>% 
+    map(
+      ~.x %>% 
+        filter(!is.na(grupo_L)) %>% 
+        group_by(Año,gestion2,grupo_L) %>% 
+        summarise(tot = sum(peso_L, na.rm = T)) %>%
+        mutate(ptot = redondear(tot/sum(tot)*100,1)) %>% 
+        filter(grupo_L %in% "Satisfactorio")
+    )
+) %>% 
+  mutate(
+    grado = "4.° grado de primaria",
+    areaeval = "Lectura",
+    estrato1 = "Gestión"
+  ) %>% 
+  dplyr::select(-grupo_L) %>% 
+  rename(estrato2 = gestion2)
+
+gest_satisf_mat4p <- bind_rows(
+  bases4p %>% 
+    map(
+      ~.x %>% 
+        filter(!is.na(grupo_M)) %>% 
+        group_by(Año,gestion2,grupo_M) %>% 
+        summarise(tot = sum(peso_L, na.rm = T)) %>%
+        mutate(ptot = redondear(tot/sum(tot)*100,1)) %>% 
+        filter(grupo_M %in% "Satisfactorio")
+    )
+) %>% 
+  mutate(
+    grado = "4.° grado de primaria",
+    areaeval = "Matemática",
+    estrato1 = "Gestión"
+  ) %>% 
+  dplyr::select(-grupo_M) %>% 
+  rename(estrato2 = gestion2)
+
+gest4p <- rbind(gest_satisf_lec4p,gest_satisf_mat4p) %>% 
+  dplyr::select(Año,grado,areaeval,estrato1,estrato2,ptot)
+
+```
+
+```{r Satisfactorio 4P - Área geográfica}
+
+area_satisf_lec4p <- bind_rows(
+  bases4p %>% 
+    map(
+      ~.x %>% 
+        filter(!is.na(grupo_L)) %>% 
+        group_by(Año,area,grupo_L) %>% 
+        summarise(tot = sum(peso_L, na.rm = T)) %>%
+        mutate(ptot = redondear(tot/sum(tot)*100,1)) %>% 
+        filter(grupo_L %in% "Satisfactorio")
+    )
+) %>% 
+  mutate(
+    grado = "4.° grado de primaria",
+    areaeval = "Lectura",
+    estrato1 = "Área"
+  ) %>% 
+  dplyr::select(-grupo_L) %>% 
+  rename(estrato2 = area)
+
+area_satisf_mat4p <- bind_rows(
+  bases4p %>% 
+    map(
+      ~.x %>% 
+        filter(!is.na(grupo_M)) %>% 
+        group_by(Año,area,grupo_M) %>% 
+        summarise(tot = sum(peso_L, na.rm = T)) %>%
+        mutate(ptot = redondear(tot/sum(tot)*100,1)) %>% 
+        filter(grupo_M %in% "Satisfactorio")
+    )
+) %>% 
+  mutate(
+    grado = "4.° grado de primaria",
+    areaeval = "Matemática",
+    estrato1 = "Área"
+  ) %>% 
+  dplyr::select(-grupo_M) %>% 
+  rename(estrato2 = area)
+
+area4p <- rbind(area_satisf_lec4p,area_satisf_mat4p) %>% 
+  dplyr::select(Año,grado,areaeval,estrato1,estrato2,ptot)
+
+```
+
+```{r Base de satisfactorio por grado integrada}
+
+satisf_int <- rbind(
+  nac2p,gest2p,area2p,
+  nac4p,gest4p,area4p
+) %>% 
+  mutate(
+    estrato2 = case_when(
+      estrato1 %in% "Gestión" & estrato2 %in% c("Estatal","1","Público") ~ "Pública",
+      estrato1 %in% "Gestión" & estrato2 %in% c("No estatal","2","Privado") ~ "Privada",
+      estrato1 %in% "Área" & estrato2 %in% c("Urbana","1") ~ "Urbana",
+      estrato1 %in% "Área" & estrato2 %in% c("Rural","2") ~ "Rural",
+      TRUE ~ NA_character_
+    )
+  )
+
+write.csv(satisf_int, "vigia/01 Bases/satisf_int.csv")
+
+
+```
+

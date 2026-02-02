@@ -1,0 +1,20 @@
+{
+  "index.qmd": {
+    "index.html": "4246c8b1"
+  },
+  "about.qmd": {
+    "about.html": "82304029"
+  },
+  "evaluaciones.qmd": {
+    "evaluaciones.html": "f1478778"
+  },
+  "resultados.qmd": {
+    "resultados.html": "8f22a0b0"
+  },
+  "00_procesamiento_resultados_Enlas.qmd": {
+    "00_procesamiento_resultados_Enlas.html": "e6400d6e"
+  },
+  "resultados_regionales.qmd": {
+    "resultados_regionales.html": "4d9185be"
+  }
+}

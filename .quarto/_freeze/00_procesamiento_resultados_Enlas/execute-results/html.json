@@ -1,0 +1,15 @@
+{
+  "hash": "2c1bd669c8ac4795af3023963c335ee8",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"Untitled\"\nformat: html\n---\n\n\n::: {.cell}\n\n```{.r .cell-code}\n# Limpia el entorno de trabajo de R #\n#-----------------------------------#\n\nrm(list=ls()) \n\noptions(scipen = 999)\n# Configura las opciones globales para los chunks de código en un documento #\n#---------------------------------------------------------------------------#\n\nknitr::opts_chunk$set(echo=TRUE,      # Hace que el código del chunk se muestre en el documento final.\n                      warning=FALSE,  # Suprime la visualización de advertencias generadas en el documento final. \n                      message=FALSE)  # Evita que se muestren mensajes en el documento final.\n```\n:::\n\n\n\n::: {.cell}\n\n```{.r .cell-code}\nlibrary(foreign)    # Importar y exportar bases de spss\nlibrary(openxlsx)   # Facilita la lectura de archivos de Excel (\".xls\" y \".xlsx\")\nlibrary(fst)        # Abre archivos \".fst, que son extremadamente rápidos para guardar y cargar grandes conjuntos de datos\nlibrary(tidyverse)  # Un conjunto de paquetes interrelacionados diseñados para análisis de datos\nlibrary(ggplot2)    # Para crear gráficos\nlibrary(ggtext)     # Extiende las capacidades de personalización de texto en gráficos creados con ggplot2\nlibrary(ggpubr)     # Proporciona funciones de alto nivel para crear gráficos de publicación con ggplot2\nlibrary(gt)         # Permite convertir data.tables en tablas con un formato bonito\nlibrary(survey)     # Permite analizar datos provenientes de muestras complejas\nlibrary(ggh4x)      # Permite mejorar la estética de los gráficos\nlibrary(legendry)   # Permite crear y posicionar leyendas personalizadas en gráficos\nlibrary(Hmisc)      # Herramientas para análisis de datos\nlibrary(ggridges)   # Extiende ggplot2 para crear gráficos de densidad por grupos\nlibrary(stringi)    # Permite manipulación de cadenas de texto\nlibrary(patchwork)  # Permite combinar gráficos\nlibrary(ggrepel)    # Permite crear etiquetas con distanciamiento automático \nlibrary(scales)     # Permite editar tonos, formatos de número y texto\nlibrary(sanzo)      # Paleta de combinación de colores de Sanzo Wada\n```\n:::\n\n\n\n::: {.cell}\n\n```{.r .cell-code}\ndevtools::source_url(\"https://raw.githubusercontent.com/Manumarc/Resultados-ENLA/refs/heads/main/funciones.R\")\n```\n:::\n\n\n\n::: {.cell}\n\n:::\n\n\n",
+    "supporting": [],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}
